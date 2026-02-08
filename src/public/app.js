@@ -10,6 +10,13 @@ const btnLoader = document.getElementById('btn-loader');
 const errorMessage = document.getElementById('error-message');
 const historyList = document.getElementById('history-list');
 const clearHistoryBtn = document.getElementById('clear-history-btn');
+const modeRadios = document.querySelectorAll('input[name="translate-mode"]');
+
+// 翻訳モードの取得
+function getTranslateMode() {
+    const selected = document.querySelector('input[name="translate-mode"]:checked');
+    return selected ? selected.value : 'standard';
+}
 
 // 翻訳履歴の管理
 const HISTORY_KEY = 'translation_history';
@@ -58,9 +65,13 @@ function renderHistory() {
     }
     
     clearHistoryBtn.disabled = false;
-    historyList.innerHTML = history.map((item, index) => `
+    historyList.innerHTML = history.map((item, index) => {
+        const modeIcon = item.mode === 'llm' ? '🧠' : '⚡';
+        const modeLabel = item.mode === 'llm' ? 'LLM' : 'STD';
+        return `
         <div class="history-item" data-index="${index}">
             <div class="history-langs">
+                <span class="mode-badge" title="${item.mode === 'llm' ? 'LLM Mode' : 'Standard Mode'}">${modeIcon} ${modeLabel}</span>
                 <span class="lang-badge">${item.source_lang || 'auto'}</span>
                 <span class="arrow-small">→</span>
                 <span class="lang-badge">${item.target_lang}</span>
@@ -70,7 +81,8 @@ function renderHistory() {
                 <div class="history-target">${escapeHtml(item.translated_text)}</div>
             </div>
         </div>
-    `).join('');
+        `;
+    }).join('');
     
     // 履歴アイテムをクリックして再利用
     document.querySelectorAll('.history-item').forEach(item => {
@@ -115,6 +127,9 @@ translateBtn.addEventListener('click', async () => {
     errorMessage.style.display = 'none';
 
     try {
+        const mode = getTranslateMode();
+        const endpoint = mode === 'llm' ? '/api/translate-llm' : '/api/translate';
+        
         const requestBody = {
             text: text,
             target_lang: targetLang.value
@@ -125,7 +140,7 @@ translateBtn.addEventListener('click', async () => {
             requestBody.source_lang = sourceLang.value;
         }
 
-        const response = await fetch('/api/translate', {
+        const response = await fetch(endpoint, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -139,12 +154,13 @@ translateBtn.addEventListener('click', async () => {
             targetText.textContent = data.translated_text;
             copyBtn.disabled = false;
             
-            // 履歴に追加
+            // 履歴に追加（モード情報も含む）
             addToHistory({
                 source_text: text,
                 translated_text: data.translated_text,
                 source_lang: sourceLang.value,
                 target_lang: targetLang.value,
+                mode: mode,
                 timestamp: new Date().toISOString()
             });
         } else {

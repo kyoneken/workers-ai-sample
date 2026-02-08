@@ -11,6 +11,24 @@
         <header>
             <h1>🌐 AI Translation</h1>
             <p>Powered by Cloudflare Workers AI</p>
+            
+            <!-- 翻訳モード選択 -->
+            <div class="mode-selector">
+                <label class="mode-option">
+                    <input type="radio" name="translate-mode" value="standard" checked>
+                    <span class="mode-label">
+                        <span class="mode-title">⚡ Standard</span>
+                        <span class="mode-desc">Fast & Efficient</span>
+                    </span>
+                </label>
+                <label class="mode-option">
+                    <input type="radio" name="translate-mode" value="llm">
+                    <span class="mode-label">
+                        <span class="mode-title">🧠 LLM</span>
+                        <span class="mode-desc">Advanced & Context-aware</span>
+                    </span>
+                </label>
+            </div>
         </header>
 
         <main>
