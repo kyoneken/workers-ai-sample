@@ -1,0 +1,13 @@
+name = "workers-ai-translate"
+main = "src/index.ts"
+compatibility_date = "2024-01-01"
+
+# Workers AI バインディング
+[ai]
+binding = "AI"
+remote = true
+
+# 静的ファイル配信
+[assets]
+directory = "src/public"
+binding = "ASSETS"
